@@ -1,3 +1,46 @@
+# ===== 算法输出 =====
+output/
+outputs/
+result/
+results/
+debug/
+tmp/
+cache/
+
+# ===== 日志 =====
+log/
+logs/
+*.log
+
+# ===== 点云 / 数据 =====
+data/
+dataset/
+pcd/
+output_obj/
+
+*.pcd
+*.bag
+*.db3
+*.record
+*.dat
+
+# ===== 可视化导出 =====
+*.png
+*.jpg
+*.mp4
+*.avi
+
+
+
+# ===== 临时文件 =====
+temp/
+cache/
+
+
+
+
+
+
 # Prerequisites
 *.d
 
