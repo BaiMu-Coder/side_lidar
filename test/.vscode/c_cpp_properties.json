@@ -1,0 +1,36 @@
+{
+    "configurations": [
+        {
+            "name": "Linux",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "/usr/local/cuda-11.4/include",
+                "/usr/local/cuda-11.4/targets/x86_64-linux/include"
+            ],
+            "browse": {
+                "path": [
+                    "${workspaceFolder}",
+                    "/usr/local/cuda-11.4/include",
+                    "/usr/local/cuda-11.4/targets/x86_64-linux/include"
+                ],
+                "limitSymbolsToIncludedHeaders": false
+            },
+            "defines": [
+                "__CUDACC__",
+                "__global__=",
+                "__host__=",
+                "__device__=",
+                "__shared__=",
+                "__forceinline__=inline"
+            ],
+            "compilerPath": "/usr/bin/g++",
+            "compilerArgs": [
+                "-std=c++14"
+            ],
+            "cStandard": "gnu11",
+            "cppStandard": "gnu++14",
+            "intelliSenseMode": "linux-gcc-x64"
+        }
+    ],
+    "version": 4
+}

@@ -1,0 +1,11 @@
+{
+    "files.associations": {
+        "*.cu": "cpp",
+        "*.cuh": "cpp",
+        "cuda.h": "cpp",
+        "cuda_runtime.h": "cpp",
+        "cuda_runtime_api.h": "cpp"
+    },
+    "C_Cpp.intelliSenseEngine": "default",
+    "C_Cpp.errorSquiggles": "enabled"
+}
