@@ -23,8 +23,8 @@ int main(){
     printf("prop.sharedMemPerBlock = %.2f KB\n", prop.sharedMemPerBlock / 1024.0f);
 
     launch();
-    checkRuntime(cudaPeekAtLastError());
-    checkRuntime(cudaDeviceSynchronize());
+    checkRuntime(cudaPeekAtLastError());    // 检查kernel启动阶段的错误
+    checkRuntime(cudaDeviceSynchronize());  // 让 CPU 等待当前 GPU 上之前提交的任务全部执行完成，同时检查 kernel 实际执行过程中的错误
     printf("done\n");
     return 0;
 }
