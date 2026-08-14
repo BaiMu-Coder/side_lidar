@@ -54,18 +54,18 @@ int main(){
 
     cv::Mat A, B, C;
     int m = 2000, n = 3000, k = 5000;
-    A.create(m, n, CV_32F);
+    A.create(m, n, CV_32F);   //元素类型：32 位 float
     B.create(n, k, CV_32F);
     C.create(m, k, CV_32F);
-    cv::randn(A, 0, 1);
+    cv::randn(A, 0, 1);    //表示用正态分布随机数填满矩阵,  平均数：0  标准差：1
     cv::randn(B, 0, 1);
 
     cudaEvent_t tc0, tc1, tc2, tc3;
     cudaStream_t stream = nullptr;
-    cublasHandle_t cublas_h = nullptr;
+    cublasHandle_t cublas_h = nullptr;   //创建一个 cuBLAS 操作句柄变量，后面所有 cuBLAS 的矩阵乘法之类操作，都要通过这个 handle 来调用
     cudaStreamCreate(&stream);
     cublasCreate(&cublas_h);
-    cublasSetStream(cublas_h, stream);
+    cublasSetStream(cublas_h, stream);   //以后通过 cublas_h 提交的 cuBLAS 计算，都放到这个 stream 里面执行。
     cudaEventCreate(&tc0);
     cudaEventCreate(&tc1);
     cudaEventCreate(&tc2);
@@ -75,7 +75,7 @@ int main(){
     int Bbytes = n * k * sizeof(float);
     int Cbytes = m * k * sizeof(float);
 
-    cudaHostRegister(A.data, Abytes, cudaHostRegisterDefault);
+    cudaHostRegister(A.data, Abytes, cudaHostRegisterDefault);    //这个是把已经存在的 CPU 普通内存，注册成页锁定内存
     cudaHostRegister(B.data, Bbytes, cudaHostRegisterDefault);
     cudaHostRegister(C.data, Cbytes, cudaHostRegisterDefault);
 
@@ -84,12 +84,12 @@ int main(){
     cudaMalloc(&dB, Bbytes);
     cudaMalloc(&dC, Cbytes);
 
-    cudaMemcpyAsync(dA, A.data, Abytes, cudaMemcpyHostToDevice, stream);
+    cudaMemcpyAsync(dA, A.data, Abytes, cudaMemcpyHostToDevice, stream);   //接口叫 Async 不代表任何 host 内存都一定真正异步；想可靠异步，host 端用 pinned memory。
     cudaMemcpyAsync(dB, B.data, Bbytes, cudaMemcpyHostToDevice, stream);
 
-    // warm up
+    // warm up 预热
     for(int i = 0; i < 10; ++i)
-        gemm_0(dA, dB, dC, m, n, k, stream);
+    gemm_0(dA, dB, dC, m, n, k, stream);
 
     cudaEventRecord(tc0, stream);
     gemm_0(dA, dB, dC, m, n, k, stream);

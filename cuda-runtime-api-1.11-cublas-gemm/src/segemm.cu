@@ -6,8 +6,8 @@ __global__ void gemm_kernel_0(const float* A, const float* B, float* C, int m, i
     // A -> m x n
     // B -> n x k
     // C -> m x k
-    int row = blockIdx.y * blockDim.y + threadIdx.y;
-    int col = blockIdx.x * blockDim.x + threadIdx.x;
+    int row = blockIdx.y * blockDim.y + threadIdx.y; //多少行
+    int col = blockIdx.x * blockDim.x + threadIdx.x; //多少列     相当于就是遍历输出的每一个点
     if(row >= m || col >= k)
         return;
 
@@ -29,6 +29,7 @@ void gemm_0(const float* A, const float* B, float* C, int m, int n, int k, cudaS
 // 核心思想是矩阵分块计算后累加，在高数里面利用矩阵的分块原理
 // 并且利用到了共享内存技术，降低访问耗时
 // Compute C = A * B
+// 一个 block 负责计算 C 的一个 16×16 小块；先把计算这个小块需要的 A、B 数据搬到 shared memory，再反复利用。
 template<int BLOCK_SIZE>
 __global__ void gemm_kernel_1(const float *A, const float *B, float *C, int m, int n, int k) {
     
@@ -36,9 +37,9 @@ __global__ void gemm_kernel_1(const float *A, const float *B, float *C, int m, i
     __shared__ float sharedN[BLOCK_SIZE][BLOCK_SIZE];
     int bx = blockIdx.x;
     int by = blockIdx.y;
-    int tx = threadIdx.x;
+    int tx = threadIdx.x; //0~15
     int ty = threadIdx.y;
-    int row = by*BLOCK_SIZE + ty;
+    int row = by*BLOCK_SIZE + ty;     //遍历所有c的位置   BLOCK_SIZE== blockDim
     int col = bx*BLOCK_SIZE + tx;
     float v = 0.0;
 
