@@ -1,7 +1,10 @@
 
 #include <stdio.h>
 #include <thrust/host_vector.h>
-#include <thrust/device_vector.h>
+
+#include <thrust/device_vector.h>   //GPU版本的STL 
+//它把 GPU 上常用的数据容器、排序、归约、扫描等算法都封装好了，让你不用手写 kernel 就能用 GPU 加速。
+
 #include <thrust/sort.h>
 #include <iostream>
 using namespace std;

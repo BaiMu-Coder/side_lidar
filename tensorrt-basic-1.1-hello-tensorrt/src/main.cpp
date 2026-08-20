@@ -11,7 +11,8 @@
 
 class TRTLogger : public nvinfer1::ILogger{
 public:
-    virtual void log(Severity severity, nvinfer1::AsciiChar const* msg) noexcept override{
+    //noexcept 表示这个函数不会抛异常(TensorRT 内部要求)。
+    void log(Severity severity,const nvinfer1::AsciiChar* msg) noexcept override{
         if(severity <= Severity::kVERBOSE){
             printf("%d: %s\n", severity, msg);
         }
@@ -21,25 +22,30 @@ public:
 nvinfer1::Weights make_weights(float* ptr, int n){
     nvinfer1::Weights w;
     w.count = n;
-    w.type = nvinfer1::DataType::kFLOAT;
+    w.type = nvinfer1::DataType::kFLOAT;  //元素是什么类型
     w.values = ptr;
     return w;
 }
 
 int main(){
-    // 本代码主要实现一个最简单的神经网络 figure/simple_fully_connected_net.png 
+    // 本代码主要实现一个最简单的神经网络 figure/simple_fully_connected_net.png   把网络构建+保存
      
     TRTLogger logger; // logger是必要的，用来捕捉warning和info等
 
     // ----------------------------- 1. 定义 builder, config 和network -----------------------------
     // 这是基本需要的组件
-    //形象的理解是你需要一个builder去build这个网络，网络自身有结构，这个结构可以有不同的配置
+    //形象的理解是你需要一个builder去build这个网络，网络自身有结构，这个结构可以有不同的配置  （意思就是 去优化我们的网络结构，产生最终engine）
+    //工厂经理（优化师）  核心：拿到图纸+配置，调用Tensorrt内部的优化器和代码生成器，最终产出engine
     nvinfer1::IBuilder* builder = nvinfer1::createInferBuilder(logger);
-    // 创建一个构建配置，指定TensorRT应该如何优化模型，tensorRT生成的模型只能在特定配置下运行
-    nvinfer1::IBuilderConfig* config = builder->createBuilderConfig();
-    // 创建网络定义，其中createNetworkV2(1)表示采用显性batch size，新版tensorRT(>=7.0)时，不建议采用0非显性batch size
+
+    //你交的图纸。（描述网络长什么样子：有哪些层、怎么连、输入输出是什么）
+    // 创建网络定义，其中createNetworkV2(1)表示采用显性batch size，新版tensorRT(>=7.0)时，不建议采用0非显性batch size      batch size=一次喂给模型多少个样本
     // 因此贯穿以后，请都采用createNetworkV2(1)而非createNetworkV2(0)或者createNetwork
     nvinfer1::INetworkDefinition* network = builder->createNetworkV2(1);
+
+    //告诉优化师怎么优化：工作空间多大、用什么精度、各种开关
+    nvinfer1::IBuilderConfig* config = builder->createBuilderConfig();
+
 
     // 构建一个模型
     /*
@@ -61,7 +67,7 @@ int main(){
     float layer1_bias_values[]   = {0.3, 0.8};
 
     //输入指定数据的名称、数据类型和完整维度，将输入层添加到网络
-    nvinfer1::ITensor* input = network->addInput("image", nvinfer1::DataType::kFLOAT, nvinfer1::Dims4(1, num_input, 1, 1));
+    nvinfer1::ITensor* input = network->addInput("image", nvinfer1::DataType::kFLOAT, nvinfer1::Dims4(1, num_input, 1, 1));  //ITensor是网络中流动的数据
     nvinfer1::Weights layer1_weight = make_weights(layer1_weight_values, 6);
     nvinfer1::Weights layer1_bias   = make_weights(layer1_bias_values, 2);
     //添加全连接层
@@ -73,8 +79,8 @@ int main(){
     network->markOutput(*prob->getOutput(0));
 
     printf("Workspace Size = %.2f MB\n", (1 << 28) / 1024.0f / 1024.0f); // 256Mib
-    config->setMaxWorkspaceSize(1 << 28);
-    builder->setMaxBatchSize(1); // 推理时 batchSize = 1 
+    config->setMaxWorkspaceSize(1 << 28); //构建/选择实现策略时，允许使用最多这么大的 GPU workspace 临时空间
+
 
     // ----------------------------- 3. 生成engine模型文件 -----------------------------
     //TensorRT 7.1.0版本已弃用buildCudaEngine方法，统一使用buildEngineWithConfig方法
