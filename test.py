@@ -6,7 +6,7 @@ assert torch.cuda.is_available(), "CUDA 不可用"
 device = torch.device("cuda:0")
 torch.backends.cuda.matmul.allow_tf32 = True
 
-duration = 3600  # 测试 60 秒
+duration = 36000  # 测试 60 秒
 size = 10240    # 显存不够就改成 4096
 
 a = torch.randn(size, size, device=device)
